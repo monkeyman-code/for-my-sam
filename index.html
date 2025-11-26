@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Letter For You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root{--bg-color:#0d0e15;--envelope-main:#f0f0f0;--envelope-flap:#e0e0e0;--heart-color:#ef4444;--text-color:#f3f4f6;--font-arcade:'Press Start 2P',cursive;}
+        body{margin:0;padding:0;height:100vh;background:radial-gradient(circle at bottom,#1b2735 0%,#090a0f 100%);display:flex;justify-content:center;align-items:center;font-family:var(--font-arcade);overflow:hidden;color:var(--text-color);}
+        .star{position:absolute;background:white;width:2px;height:2px;box-shadow:0 0 4px white;animation:twinkle var(--duration) infinite ease-in-out;opacity:0.8;border-radius:50%;}
+        @keyframes twinkle{0%,100%{opacity:0.3;transform:scale(0.8);}50%{opacity:1;transform:scale(1.2);}}
+        .shooting_star{position:absolute;left:50%;top:50%;height:2px;background:linear-gradient(-45deg,#ffffff,rgba(255,255,255,0));border-radius:999px;filter:drop-shadow(0 0 6px rgba(255,255,255,0.8));animation:tail var(--d) ease-in-out infinite,shooting var(--d) ease-in-out infinite;width:0;opacity:1;}
+        .shooting_star::before{content:'';position:absolute;top:calc(50% - 1px);right:0;height:2px;background:linear-gradient(-45deg,rgba(255,255,255,0),#ffffff,rgba(255,255,255,0));transform:translateX(50%) rotateZ(45deg);border-radius:100%;animation:shining var(--d) ease-in-out infinite;}
+        @keyframes tail{0%{width:0;}30%{width:100px;}100%{width:0;}}
+        @keyframes shooting{0%{transform:translateX(0);}100%{transform:translateX(300px);}}
+        @keyframes shining{0%{width:0;}50%{width:30px;}100%{width:0;}}
+        .sky-container{position:absolute;width:100%;height:100%;transform:rotateZ(45deg);z-index:1;}
+        .pixel-heart{position:absolute;width:4px;height:4px;background-color:var(--heart-color);box-shadow:4px 0 var(--heart-color),-4px 0 var(--heart-color),8px 0 var(--heart-color),-8px 0 var(--heart-color),12px 0 var(--heart-color),-12px 0 var(--heart-color),0 4px var(--heart-color),4px 4px var(--heart-color),-4px 4px var(--heart-color),8px 4px var(--heart-color),-8px 4px var(--heart-color),12px 4px var(--heart-color),-12px 4px var(--heart-color),16px 4px var(--heart-color),-16px 4px var(--heart-color),0 8px var(--heart-color),4px 8px var(--heart-color),-4px 8px var(--heart-color),8px 8px var(--heart-color),-8px 8px var(--heart-color),12px 8px var(--heart-color),-12px 8px var(--heart-color),16px 8px var(--heart-color),-16px 8px var(--heart-color),0 12px var(--heart-color),4px 12px var(--heart-color),-4px 12px var(--heart-color),8px 12px var(--heart-color),-8px 12px var(--heart-color),12px 12px var(--heart-color),-12px 12px var(--heart-color),0 16px var(--heart-color),4px 16px var(--heart-color),-4px 16px var(--heart-color),8px 16px var(--heart-color),-8px 16px var(--heart-color),0 20px var(--heart-color),4px 20px var(--heart-color),-4px 20px var(--heart-color),0 24px var(--heart-color);pointer-events:none;opacity:0;z-index:5;animation:floatUp linear forwards;}
+        @keyframes floatUp{0%{transform:translateY(100vh) scale(1);opacity:0;}50%{opacity:1;}100%{transform:translateY(-20vh) scale(1);opacity:0;}}
+        #envelope-container{position:relative;cursor:pointer;transition:transform 0.3s;z-index:20;max-width:90vw;}
+        #envelope-container:hover{transform:scale(1.05);}
+        .envelope{width:300px;height:200px;background-color:var(--envelope-main);position:relative;display:flex;justify-content:center;align-items:center;box-shadow:8px 8px 0 rgba(0,0,0,0.5);border:4px solid #fff;}
+        .flap{position:absolute;top:0;left:0;width:0;height:0;border-left:150px solid transparent;border-right:150px solid transparent;border-top:100px solid var(--envelope-flap);z-index:2;}
+        .wax-seal{position:absolute;top:40px;width:40px;height:40px;background-color:var(--heart-color);border-radius:50%;z-index:3;box-shadow:2px 2px 0 rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;font-size:20px;}
+        .envelope-text{color:#333;font-size:14px;margin-top:50px;text-align:center;line-height:1.5;}
+        #letter-content{display:none;width:90%;max-width:600px;background:rgba(31,41,55,0.95);border:4px solid #fff;padding:40px;text-align:center;box-shadow:0 0 30px rgba(255,255,255,0.2);z-index:30;position:relative;box-sizing:border-box;}
+        .letter-text{font-size:14px;line-height:2.2;text-shadow:2px 2px 0 #000;min-height:200px;}
+        .highlight{color:#f59e0b;text-shadow:0 0 10px rgba(245,158,11,0.5);}
+        .heart-icon{color:var(--heart-color);display:inline-block;animation:beat 1s infinite;margin-top:20px;}
+        @keyframes beat{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+        .click-hint{position:absolute;bottom:-40px;width:100%;text-align:center;font-size:10px;animation:blink 1.5s infinite;}
+        @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.5;}}
+        @media (max-width:600px){
+            #letter-content{padding:20px;width:95%;}
+            .letter-text{font-size:10px;line-height:1.8;}
+            .envelope{width:280px;height:180px;}
+            .flap{border-left-width:140px;border-right-width:140px;}
+        }
+    </style>
+</head>
+<body>
+    <div id="stars-container"></div>
+    <div class="sky-container" id="shooting-stars-container"></div>
+    <div id="hearts-container"></div>
+    <div id="envelope-container" onclick="openLetter()">
+        <div class="envelope">
+            <div class="flap"></div>
+            <div class="wax-seal"></div>
+            <div class="envelope-text">
+                TO: MY LOVE<br>
+                <span style="font-size: 10px; color: #666;">(CLICK TO OPEN)</span>
+            </div>
+        </div>
+        <div class="click-hint">PRESS START TO OPEN</div>
+    </div>
+    <div id="letter-content">
+        <p class="letter-text" id="typewriter-text"></p>
+        <div class="heart-icon" id="end-heart" style="font-size:24px;display:none;">♥</div>
+    </div>
+    <script>
+        const starsContainer=document.getElementById('stars-container');for(let i=0;i<100;i++){const star=document.createElement('div');star.classList.add('star');star.style.left=`${Math.random()*100}%`;star.style.top=`${Math.random()*100}%`;star.style.setProperty('--duration',`${Math.random()*3+2}s`);starsContainer.appendChild(star);}
+        const shootingContainer=document.getElementById('shooting-stars-container');for(let i=0;i<25;i++){const star=document.createElement('div');star.classList.add('shooting_star');star.style.top=`${Math.random()*100}%`;star.style.left=`${Math.random()*100}%`;star.style.setProperty('--d',`${2+Math.random()*3}s`);star.style.setProperty('animation-delay',`${Math.random()*5}s`);shootingContainer.appendChild(star);}
+        const heartsContainer=document.getElementById('hearts-container');function createHeart(){const heart=document.createElement('div');heart.classList.add('pixel-heart');heart.style.left=`${Math.random()*100}%`;heart.style.transform=`scale(${Math.random()*0.5+0.5})`;heart.style.animationDuration=`${Math.random()*5+5}s`;heartsContainer.appendChild(heart);setTimeout(()=>heart.remove(),10000);}setInterval(createHeart,600);
+        const messageArray=["If my soul is the vast,","uncharted midnight,","","then <span class='highlight'>your love</span> is the only","<span class='highlight'>constellation</span>","I know by heart","","a brilliant, ancient pattern","guiding me home","through every darkness."];
+        const typeSpeed=50;let lineIndex=0;let charIndex=0;const textElement=document.getElementById('typewriter-text');const heartIcon=document.getElementById('end-heart');
+        function typeWriter(){
+            if(lineIndex<messageArray.length){
+                const currentLine=messageArray[lineIndex];
+                if(charIndex>=currentLine.length){
+                    textElement.innerHTML+="<br>";lineIndex++;charIndex=0;setTimeout(typeWriter,400);return;
+                }
+                const char=currentLine.charAt(charIndex);
+                if(char==='<'){
+                    const tagEndIndex=currentLine.indexOf('>',charIndex);
+                    if(tagEndIndex!==-1){
+                        textElement.innerHTML+=currentLine.substring(charIndex,tagEndIndex+1);charIndex=tagEndIndex+1;
+                    }
+                }else{
+                    textElement.innerHTML+=char;charIndex++;
+                }
+                setTimeout(typeWriter,typeSpeed);
+            }else{
+                heartIcon.style.display='inline-block';
+            }
+        }
+        function openLetter(){
+            const envelope=document.getElementById('envelope-container');const letter=document.getElementById('letter-content');
+            envelope.style.transition='all 0.5s ease';envelope.style.transform='scale(1.5)';envelope.style.opacity='0';
+            setTimeout(()=>{
+                envelope.style.display='none';letter.style.display='block';typeWriter();
+            },500);
+        }
+    </script>
+</body>
+</html>
